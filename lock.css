@@ -1,0 +1,21 @@
+@font-face{font-family:Lora;src:url('node_modules/@fontsource/lora/files/lora-cyrillic-600-normal.woff2') format('woff2');font-weight:600}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:linear-gradient(112deg,#451815,#965335 46%,#4b231c);color:#fff3dc;display:grid;place-items:center;isolation:isolate;user-select:none;font:15px "Segoe UI",sans-serif}
+#backdrop{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(36px) saturate(.9);z-index:-3}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#63311d6b 5%,#381810b5 94%),linear-gradient(180deg,#6418262b,#4a22179c);z-index:-2}
+main{width:min(346px,84vw);text-align:center;transform:translateY(12px)}
+.seal{width:clamp(156px,min(36vh,39vw),340px);aspect-ratio:1;margin:0 auto 26px;background:url('rusich.png') 92% 52% / 106.21% 106.86% no-repeat;border-radius:50%;box-shadow:0 0 0 1px #fff0c994,0 0 0 7px #52261680,0 0 0 8px #f7d49475,0 0 55px #ffcf785c;filter:contrast(1.1) saturate(1.2);animation:spin 34s linear infinite}
+@keyframes spin{to{transform:rotate(-1turn)}}
+label{display:block;font:600 clamp(22px,3.8vh,30px)/1.2 Lora,Georgia,serif;letter-spacing:-.03em;margin:0 auto 24px;text-shadow:0 2px 6px #310e0988}
+.field{display:flex;align-items:center;gap:12px;background:#fff7e8;border-radius:16px;border:1px solid #fff9ec;padding:6px 6px 6px 16px;color:#865841;box-shadow:0 5px 25px #250a0c40}
+.field:focus-within{outline:2px solid #f3c686;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px;flex-shrink:0}
+input{background:none;border:none;color:#331712;outline:none;font:16px "Segoe UI",sans-serif;min-width:0;flex:1}
+input::placeholder{color:#8e6d57}
+input::-ms-reveal{display:none}
+button{color:#fff1d2;background:#941e38;width:39px;height:39px;border:0;border-radius:11px;display:grid;place-items:center;cursor:pointer}
+button:hover{background:#761329}
+button:focus-visible{outline:2px solid #381810;outline-offset:2px}
+output{display:block;height:40px;padding-top:13px;font-weight:500;color:#fff0d6}
+@media(max-height:500px){.seal{width:32vh;margin-bottom:16px}label{margin-bottom:12px}}

@@ -1,0 +1,358 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; script-src 'self'; connect-src 'none'; object-src 'none'"><title>Скрытный Русич</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="setup-ui.css"><link rel="stylesheet" href="terminal-panel.css"></head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="s-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="s-folder" viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="s-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></symbol>
+<symbol id="s-left" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v16"/></symbol>
+<symbol id="s-right" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM15 4v16"/></symbol>
+<symbol id="s-check" viewBox="0 0 24 24"><path d="M4.5 12l5 5 10-11"/></symbol>
+<symbol id="s-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5c0 5-4 9-8 10.5C8 20 4 16 4 11V6Z"/></symbol>
+<symbol id="s-verified" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5c0 5-4 9-8 10.5C8 20 4 16 4 11V6Zm-3.5 9.2 2.4 2.4 4.7-5"/></symbol>
+<symbol id="s-external" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M7 6h11v11"/></symbol>
+<symbol id="s-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="s-globe" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18 M12 3c5 4 5 14 0 18-5-4-5-14 0-18Z"/></symbol>
+<symbol id="s-restore" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5m11-4a8 8 0 0 0-14-3M4 14a8 8 0 0 0 14 3"/></symbol>
+<symbol id="s-attach" viewBox="0 0 24 24"><path d="m20 11-8.5 8.5a5.3 5.3 0 0 1-7.5-7.5l9-9a3.6 3.6 0 0 1 5 5l-9 9a1.8 1.8 0 0 1-2.5-2.5l8-8"/></symbol>
+<symbol id="s-send" viewBox="0 0 24 24"><path d="M5 11l7-7 7 7m-7-7v16"/></symbol>
+<symbol id="s-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="s-status" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z"/></symbol>
+<symbol id="s-gear" viewBox="0 0 24 24"><path d="M9.3 4.4 10 2h4l.7 2.4 2 .9 2.3-1.1 2.5 3.6-1.8 2v2.7l1.8 2-2.2 3.8-2.6-.8-2 1.1L14 22h-4l-.7-3.4-2-1.1-2.6.8-2.2-3.8 1.8-2V9.8l-1.8-2L5 4.2l2.3 1.1ZM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Z"/></symbol>
+<symbol id="s-terminal" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 9l3 3-3 3m6 0h4"/></symbol>
+<symbol id="s-speech" viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3h-7l-6 3V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/></symbol>
+<symbol id="s-layout" viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm0 6h16M9 10v10"/></symbol>
+<symbol id="s-spark" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14m0-14L5 19M8.2 2.9l7.6 18.2M2.9 8.2l18.2 7.6M2.9 15.8l18.2-7.6M8.2 21.1l7.6-18.2"/></symbol>
+<symbol id="s-options" viewBox="0 0 24 24"><path d="M4 7h3m5 0h8M4 17h8m5 0h3M12 7a2.5 2.5 0 1 0-5 0 2.5 2.5 0 1 0 5 0Zm5 10a2.5 2.5 0 1 0-5 0 2.5 2.5 0 1 0 5 0Z"/></symbol>
+<symbol id="s-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5m-1-8h12m-5-5 5 5-5 5"/></symbol>
+<symbol id="s-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4.5v2"/></symbol>
+<symbol id="s-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="s-dots" viewBox="0 0 24 24"><path d="M5 11.5a.5.5 0 1 1 0 1 .5.5 0 1 1 0-1Zm7 0a.5.5 0 1 1 0 1 .5.5 0 1 1 0-1Zm7 0a.5.5 0 1 1 0 1 .5.5 0 1 1 0-1Z"/></symbol>
+</defs></svg>
+<aside class="rail" aria-label="Проекты и диалоги">
+  <div class="brand">
+    <button id="brand-motion" type="button" aria-label="Вращение знака" aria-pressed="false" title="Вращение знака">
+      <span class="brand-wheel" aria-hidden="true"></span>
+    </button>
+    <b>Скрытный Русич</b>
+  </div>
+  <button id="new"><svg class="icon i-plus" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-plus"/></svg>Новый диалог</button>
+  <div class="rail-scroll">
+    <div id="running-projects" hidden></div>
+    <details id="files"><summary><svg class="icon i-folder" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-folder"/></svg>Файлы проекта<svg class="icon i-down" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-down"/></svg></summary>
+      <button id="create-entry" type="button">Создать файл или папку…</button>
+      <button id="refresh-files" type="button">Обновить список</button>
+      <div id="tree"></div>
+    </details>
+    <button class="explore" data-action="explorer">Открыть в Проводнике <svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+    <div class="history-head"><h2>История</h2><button id="search-toggle" class="icon-btn" title="Поиск по названию" aria-label="Поиск по названию" aria-expanded="false" aria-controls="history-search"><svg class="icon i-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-search"/></svg></button>
+      <button class="icon-btn" title="Действия с диалогами" aria-label="Действия с диалогами" popovertarget="chat-options"><svg class="icon i-dots" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-dots"/></svg></button>
+    </div>
+    <div id="chat-options" popover>
+      <button id="terminal-sessions" type="button">Диалоги из терминала…</button>
+      <button id="rename-chat" type="button" hidden>Переименовать диалог…</button>
+      <button type="button" id="forget-approvals" hidden>Сбросить разрешения диалога</button>
+    </div>
+    <input id="history-search" type="search" aria-label="Поиск диалогов" placeholder="Найти диалог" hidden>
+    <select id="history-scope" aria-label="Область истории" hidden><option value="here">Этот проект</option><option value="all">Все проекты</option></select>
+    <div id="history"></div>
+    <output id="history-note" role="status"></output>
+  </div>
+  <div class="rail-footer">
+    <details id="recent-fold"><summary><svg class="icon i-folder" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-folder"/></svg>Проекты<svg class="icon i-down" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-down"/></svg></summary>
+      <div id="recent"></div>
+      <button data-action="project" class="pick"><svg class="icon i-plus" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-plus"/></svg>Открыть папку…</button>
+    </details>
+    <button id="settings-open"><svg class="icon i-gear" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-gear"/></svg>Настройки</button>
+  </div>
+</aside>
+<main>
+  <header class="topbar">
+    <button id="rail-toggle" class="icon-btn" aria-expanded="true" aria-label="Свернуть список проектов" title="Свернуть список проектов"><svg class="icon i-left" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-left"/></svg></button>
+    <span id="location">Рабочее место</span>
+    <span class="route-brief"><svg class="icon i-shield" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shield"/></svg><svg class="icon i-verified" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-verified"/></svg><span id="guard-state" role="status"></span><span id="guard-country"></span></span>
+    <button id="watch-browser" title="Показать браузер проекта" aria-label="Показать браузер"><svg class="icon i-globe" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-globe"/></svg><span>Браузер</span></button>
+    <button type="button" id="terminal-restore" hidden>К терминалу</button>
+    <button type="button" id="lock-app" class="icon-btn" title="Заблокировать · Ctrl+Shift+L" aria-label="Заблокировать" aria-keyshortcuts="Control+Shift+L"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-lock"/></svg></button>
+    <button type="button" id="toggle" aria-expanded="true" aria-label="Управление" title="Управление"><svg class="icon i-right" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-right"/></svg><span>Управление</span></button>
+  </header>
+  <div class="chat-pane">
+    <div id="thread" aria-live="polite"></div>
+    <form id="composer">
+      <div class="composer-head">
+        <select id="task-provider" aria-label="Ассистент в чате" title="Сменить ассистента в новом диалоге"><option value="claude">Claude Code</option><option value="codex">Codex</option></select>
+        <button id="folder-pick" type="button" data-action="project"><svg class="icon i-folder" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-folder"/></svg><span>Выбрать папку</span><svg class="icon i-down" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-down"/></svg></button>
+        <span id="hint"></span>
+        <button type="button" id="composer-explorer" title="Показать папку проекта" aria-label="Открыть в Проводнике" data-action="explorer"><span>Проводник</span><svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+        <button type="button" id="terminal-open" title="Терминал в Русиче" aria-label="Терминал в Русиче"><svg class="icon i-terminal" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-terminal"/></svg><span>Терминал</span></button>
+      </div>
+      <button id="pending-task" type="button" hidden></button>
+      <div id="permissions" aria-live="polite"></div>
+      <div id="draft-notice" role="status" hidden></div>
+      <div id="chips"></div>
+      <textarea rows="3" id="draft" maxlength="24000" aria-label="Сообщение Claude Code" placeholder="Напишите задачу…"></textarea>
+      <div class="composer-tools">
+        <button id="attach" type="button" title="Прикрепить файл" aria-label="Прикрепить файл"><svg class="icon i-attach" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-attach"/></svg><span>Файл</span></button>
+        <div class="task-settings">
+          <label><span>Модель</span><select id="task-model" aria-label="Модель"><button type="button"><selectedcontent></selectedcontent></button><option value="">По умолчанию</option><option value="sonnet">Sonnet</option><option value="opus">Opus</option><option value="haiku">Haiku</option></select></label>
+          <label><span>Усилие</span><select id="task-effort" aria-label="Усилие"><option value="">Авто</option><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select></label>
+          <label><span>Правки</span><select id="task-mode" aria-label="Правки"><option value="default">Спрашивать</option><option value="acceptEdits">Разрешить правки</option><option value="plan">Только план</option></select></label>
+        </div>
+        <button id="stop" type="button" hidden aria-label="Остановить задачу" title="Остановить задачу"><span>Остановить</span></button>
+        <button id="send" class="primary" type="submit" title="Отправить · Enter" aria-label="Отправить"><svg class="icon i-send" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-send"/></svg></button>
+      </div>
+    </form>
+    <div class="composer-foot"><span>Enter — отправить</span><span>Shift + Enter — новая строка</span><output id="message" role="status"></output></div>
+  </div>
+</main>
+<aside id="artifact-view" aria-label="Предпросмотр рядом с чатом" hidden><div id="artifact-divider" role="separator" aria-label="Ширина предпросмотра" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="55" tabindex="0"></div><header><b id="artifact-title"></b><button type="button" id="artifact-close" aria-label="Закрыть предпросмотр">×</button></header><nav aria-label="Действия с файлом"><button id="artifact-play" type="button" aria-pressed="false" hidden>Запустить макет</button><button id="artifact-cloud" type="button" hidden>Открыть в Claude ↗</button><button id="artifact-refresh">Обновить</button><button id="artifact-expand">Развернуть</button><button id="artifact-reveal">В Проводнике</button></nav><div id="artifact-body"></div></aside>
+<aside class="inspector" aria-label="Управление">
+  <h1>Управление</h1>
+  <section id="account-box">
+    <div class="section-title"><h2 id="account-title">Аккаунт Claude</h2><button class="icon-btn" type="button" id="account-refresh" title="Обновить аккаунт и лимиты" aria-label="Обновить аккаунт и лимиты"><svg class="icon i-restore" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-restore"/></svg></button></div>
+    <div class="account-id"><div class="account-logo"><svg class="icon i-spark" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-spark"/></svg></div>
+      <div><strong id="account-engine">Claude Code</strong><output id="account-name"></output></div>
+      <button class="icon-btn" type="button" id="account-logout" hidden aria-label="Выйти из Claude Code" title="Выйти из Claude Code"><svg class="icon i-logout" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-logout"/></svg></button>
+    </div>
+    <div id="account-limits"></div>
+    <output id="account-note" role="status"></output>
+    <output id="access-note"></output>
+    <button id="account-login" class="primary" type="button" hidden>Войти в Claude Code <svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+  </section>
+  <section>
+    <div class="section-title"><h2>Сеть и браузер</h2><button class="icon-btn" data-action="network" title="Проверить соединение" aria-label="Проверить соединение"><svg class="icon i-restore" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-restore"/></svg></button></div>
+    <button id="browser-direct" class="row-btn"><svg class="icon i-globe" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-globe"/></svg>Показать браузер <svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+    <dl id="exit-info" hidden>
+      <div><dt>Выходной IP</dt><dd id="exit-ip"></dd></div>
+      <div><dt>Страна</dt><dd id="exit-country"></dd></div>
+    </dl>
+    <output id="route-note" role="status"></output>
+    <button id="route-open" class="row-btn"><svg class="icon i-options" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-options"/></svg>Параметры сети</button>
+  </section>
+  <section class="service-links">
+    <h2>Инструменты</h2>
+    <button class="row-btn" data-action="chat"><svg class="icon i-speech" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-speech"/></svg><span id="web-chat-label">Веб-чат Claude</span> <svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+    <button class="row-btn" data-action="design"><svg class="icon i-layout" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-layout"/></svg>Claude Design <svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+    <button class="row-btn" id="design-import" type="button"><svg class="icon i-attach" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-attach"/></svg>Передать макет в чат…</button>
+    <button class="row-btn" type="button" id="terminal-resume" hidden><svg class="icon i-terminal" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-terminal"/></svg>Продолжить в терминале</button>
+    <button class="row-btn" id="open-setup" type="button"><svg class="icon i-gear" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-gear"/></svg>Мастер настройки</button>
+  </section>
+</aside>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <header><h2 id="settings-title">Настройки</h2><button id="settings-close" class="icon-btn" aria-label="Закрыть настройки"><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-close"/></svg></button></header>
+  <div class="settings-grid">
+    <nav aria-label="Разделы настроек">
+      <button type="button" data-page="project"><svg class="icon i-folder" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-folder"/></svg>Проект</button>
+      <button type="button" data-page="network"><svg class="icon i-globe" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-globe"/></svg>Сеть</button>
+      <button type="button" data-page="mcp"><svg class="icon i-options" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-options"/></svg>Коннекторы</button>
+      <button type="button" data-page="release"><svg class="icon i-restore" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-restore"/></svg>Обновления</button>
+    </nav>
+    <div class="settings-body">
+      <div id="page-project">
+        <section><h2>Папка проекта</h2><output id="project">Папка не выбрана</output><button data-action="project">Выбрать папку…</button><button type="button" id="relocate-profile">Перенести профиль…</button></section>
+        <section><h2 id="settings-engine">Claude Code</h2><output id="cli"></output><output id="account-plan"></output><output id="account-models"></output>
+          <button data-action="terminal"><span id="settings-terminal">Отдельное окно терминала</span> <svg class="icon i-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-external"/></svg></button>
+          <details id="settings-windows"><summary>Версия для Windows</summary><p>Для изолированной работы Русич использует Claude Code в WSL 2.</p><button data-action="cli">Указать EXE…</button></details>
+        </section>
+        <footer>CST открывает файл проекта в Windows после вашего подтверждения.</footer>
+      </div>
+      <div id="page-network" hidden>
+        <section><h2>Сетевой маршрут</h2><output id="endpoint"></output>
+          <dl><div><dt>Язык браузера</dt><dd id="exit-locale"></dd></div><div><dt>Часовой пояс</dt><dd id="exit-zone"></dd></div></dl>
+          <output id="window-profile"></output>
+          <button data-action="network">Проверить соединение</button>
+        </section>
+        <section><h2>Дополнительный прокси</h2><label for="proxy">URL внутри VPN</label><input id="proxy" type="password" autocomplete="off" placeholder="http://host:port"><button data-action="proxy">Сохранить маршрут</button><p>Пустое поле оставляет только AmneziaVPN.</p></section>
+      </div>
+      <div id="page-mcp" hidden><section><h2>Коннекторы MCP</h2><output id="connector-project"></output><div id="connector-list"></div><details><summary>Подключить сервис</summary><label>Название (латиницей)<input id="connector-name" maxlength="48" placeholder="calendar"></label><label>HTTPS-адрес MCP<input id="connector-url" type="url" placeholder="https://…/mcp"></label><label>Токен, если нужен<input id="connector-token" type="password" autocomplete="off"></label><button type="button" id="connector-add">Подключить</button></details><output id="connector-note"></output></section></div>
+      <div id="page-release" hidden>
+        <section>
+          <h2>Обновления</h2>
+          <output id="app-version"></output>
+          <output id="release-location"></output>
+          <button type="button" id="release-folder">Выбрать папку релизов…</button>
+          <button type="button" id="release-github">Использовать GitHub через Amnezia</button>
+          <label><input id="release-auto" type="checkbox"> Проверять автоматически и обновлять при выходе</label>
+          <button type="button" id="release-check">Проверить обновления</button>
+          <button type="button" id="release-install" hidden>Обновить и перезапустить</button>
+          <output id="release-note" role="status"></output>
+        </section>
+        <section>
+          <h2>Диагностика</h2>
+          <output>Последние 150 событий на этом компьютере. Тексты сообщений, пути и адреса в журнал не записываются.</output>
+          <details id="diagnostic-details"><summary>Последние события</summary><ol id="diagnostic-events"></ol></details>
+          <button type="button" id="diagnostics">Сохранить отчёт…</button>
+          <output id="diagnostic-note" role="status"></output>
+        </section>
+      </div>
+      <output id="settings-note" role="status"></output>
+    </div>
+  </div>
+</dialog>
+<dialog id="terminal-dialog" aria-labelledby="terminal-title">
+  <header><b id="terminal-title">Терминал проекта</b><span id="terminal-status" role="status"></span>
+    <button type="button" id="terminal-minimize">Свернуть</button>
+    <button type="button" id="terminal-close">Завершить</button>
+  </header>
+  <div class="terminal-toolbar">
+    <select id="terminal-tabs" aria-label="Сеансы терминала"></select>
+    <button type="button" id="terminal-new" title="Открыть новый терминал">＋ Новый</button>
+    <div role="group" aria-label="Представление сеанса">
+      <button type="button" id="terminal-console" aria-pressed="true">Консоль</button>
+      <button type="button" id="terminal-text" aria-pressed="false">Переписка</button>
+    </div>
+    <button type="button" id="terminal-chat" title="Открыть отдельную ветку в чате">В чат</button>
+  </div>
+  <div id="terminal-view"></div>
+  <div id="terminal-reading" hidden>
+    <div id="terminal-thread" tabindex="0" aria-label="Переписка в терминале"></div>
+    <form id="terminal-form">
+      <input id="terminal-prompt" type="text" maxlength="8000" autocomplete="off" placeholder="Сообщение или /команда в консоли" aria-label="Сообщение в терминал">
+      <button type="submit">Отправить</button>
+    </form>
+  </div>
+</dialog>
+<dialog id="shot-dialog" aria-labelledby="shot-title"><header><b id="shot-title"></b><button id="shot-close" type="button" autofocus>Закрыть</button></header><img id="shot-image" alt=""></dialog>
+<link rel="stylesheet" href="documents.css">
+<dialog id="attachment-picker" aria-labelledby="picker-title">
+  <header>
+    <h2 id="picker-title">Файлы проекта</h2>
+    <button id="picker-explorer" type="button">В Проводнике ↗</button>
+  </header>
+  <nav id="picker-breadcrumbs" aria-label="Текущая папка"></nav>
+  <input id="picker-search" type="search" placeholder="Поиск в этой папке" aria-label="Поиск в этой папке" autofocus>
+  <div id="picker-files"></div>
+  <div id="picker-selected" aria-label="Выбранные файлы"></div>
+  <output id="picker-note" role="status"></output>
+  <footer>
+    <span>До 10 файлов. Копии могут занимать до 20 МиБ вместе. По пути в папке проекта доступна текущая версия файла.</span>
+    <button id="picker-cancel" type="button">Отмена</button>
+    <button id="picker-link" type="button" title="Передать пути выбранных файлов без копирования" disabled>Только путь</button>
+    <button id="picker-attach" type="button" class="primary" disabled>Прикрепить</button>
+  </footer>
+</dialog>
+<dialog id="file-dialog"><header><b id="file-title"></b><button id="file-close" type="button">Закрыть</button></header><div id="file-body"></div><button id="file-play" type="button" hidden>Запустить макет</button><button id="file-side" type="button">Рядом с чатом</button><button id="file-add" type="button">Прикрепить к сообщению</button><button id="file-link" type="button" title="Передать только путь к текущей версии файла из проекта">Только путь</button><button type="button" id="file-open" hidden>Открыть в Windows…</button><button type="button" id="file-cst" hidden>Открыть в CST…</button></dialog>
+<dialog id="relocate-dialog"><form id="relocate-form"><h2>Папка проекта перемещена</h2>
+<label>Выберите прежний путь<select id="relocate-source"></select></label>
+<label id="relocate-path-label" hidden>Прежний абсолютный путь<input id="relocate-path" autocomplete="off"></label>
+<p>Укажите, куда вы переместили папку. Вместе с ней будут доступны прежние диалоги, настройки, браузер и аккаунты.</p>
+<button type="submit">Выбрать новое расположение…</button>
+<button type="button" id="relocate-cancel">Отмена</button></form></dialog>
+<dialog id="sessions-dialog" aria-labelledby="sessions-title"><header><b id="sessions-title">Диалоги из терминала</b><button type="button" id="sessions-close">Закрыть</button></header><p>Продолжение откроется в чате отдельной веткой.</p><div id="sessions-list" role="status"></div></dialog>
+<dialog id="entry-dialog" aria-labelledby="entry-title"><form id="entry-form"><h2 id="entry-title">Создать в проекте</h2><label>Что создать<select id="entry-kind"><option value="file">Файл</option><option value="folder">Папку</option></select></label><label>Папка в проекте<input id="entry-dir" placeholder="Корень проекта"></label><label>Имя<input id="entry-name" required maxlength="255" autocomplete="off"></label><label id="entry-content-wrap">Начальный текст <small>необязательно, до 1 МиБ</small><textarea id="entry-content" rows="6" maxlength="1048576" placeholder="Например, заметки к проекту"></textarea></label><output id="entry-error" role="status"></output><button type="submit">Создать</button><button type="button" id="entry-cancel">Отмена</button></form></dialog>
+<dialog id="rename-dialog" aria-labelledby="rename-title"><form id="rename-form"><h2 id="rename-title">Название диалога</h2><input id="rename-title-input" aria-label="Название диалога" required maxlength="120"><output id="rename-error" role="status"></output><button type="submit">Сохранить</button><button type="button" id="rename-cancel">Отмена</button></form></dialog>
+<dialog id="recovery" aria-labelledby="recovery-title">
+  <h2 id="recovery-title">Восстановление настроек</h2>
+  <p id="recovery-files"></p>
+  <p id="recovery-advice">Проверьте файлы в папке настроек. Если есть исправная копия, замените файл или положите копию рядом с ним с расширением .bak и повторите чтение.</p>
+  <div><button type="button" id="recovery-folder">Открыть папку настроек</button>
+    <button type="button" id="recovery-retry" class="primary">Повторить чтение</button></div>
+  <output id="recovery-info" role="status"></output>
+  <button type="button" id="recovery-reset">Начать с чистых настроек…</button>
+  <button type="button" id="recovery-cancel" hidden>Отмена</button>
+</dialog>
+<dialog id="setup-dialog" aria-labelledby="setup-title" aria-describedby="setup-intro">
+  <div class="setup-heading">
+    <div class="setup-provider-row">
+      <h1 id="setup-title">Настройка Русича</h1>
+      <select id="setup-provider" aria-label="Ассистент проекта" title="Выбрать ассистента для проекта"><option value="claude">Claude Code</option><option value="codex">OpenAI Codex</option></select>
+    </div>
+    <p id="setup-intro">Для загрузки компонентов и входа подключите AmneziaVPN.</p>
+  </div>
+  <div class="setup-steps">
+    <section>
+      <div>
+        <h2>Рабочая папка</h2>
+        <output id="setup-folder"></output>
+      </div>
+      <div class="setup-actions">
+        <button type="button" data-setup="project-create" class="primary" title="Создать папку в RusichProjects в вашем домашнем каталоге">Создать первый проект</button>
+        <button type="button" data-setup="project">Выбрать папку…</button>
+      </div>
+    </section>
+    <section>
+      <div>
+        <h2>Среда WSL 2</h2>
+        <output id="environment-state"></output>
+      </div>
+      <div class="setup-actions">
+        <button type="button" data-setup="environment-check">Проверить среду</button>
+        <button type="button" data-setup="environment-wsl" hidden>Установить WSL 2…</button>
+        <button type="button" data-setup="environment-prepare" hidden>Подготовить Linux</button>
+      </div>
+    </section>
+    <section>
+      <div>
+        <h2 id="setup-engine-title">Claude Code</h2>
+        <output id="engine-state"></output>
+      </div>
+      <div class="setup-actions">
+        <button type="button" id="setup-engine" data-setup="install-engine">Установить Claude Code</button>
+        <button type="button" data-setup="engine-check" hidden>Проверить версию Claude Code</button>
+        <button type="button" data-setup="engine-rollback" class="setup-quiet" hidden>Вернуть предыдущую версию</button>
+        <button type="button" id="setup-codex" data-setup="install-codex" class="primary" hidden>Установить Codex</button>
+        <button type="button" data-setup="codex-check" hidden>Проверить Codex</button>
+      </div>
+      <details class="setup-windows">
+        <summary>Дополнительно · Claude Code для Windows</summary>
+        <p id="install-info"></p>
+        <output id="setup-cli"></output>
+        <div class="setup-links">
+          <button type="button" id="setup-install" class="setup-quiet" data-setup="install-cli">Установить для Windows</button>
+          <button type="button" class="setup-quiet" data-setup="discover-cli">Найти снова</button>
+          <button type="button" class="setup-quiet" data-setup="cli">Выбрать EXE…</button>
+        </div>
+      </details>
+    </section>
+    <section>
+      <div>
+        <h2>Брандмауэр Windows</h2>
+        <output id="firewall-state"></output>
+      </div>
+      <div class="setup-actions">
+        <button type="button" id="firewall-check">Проверить брандмауэр</button>
+        <button type="button" id="firewall-repair" hidden>Включить защиту Windows…</button>
+      </div>
+    </section>
+    <section id="setup-account" hidden>
+      <div>
+        <h2 id="setup-account-title">Аккаунт Claude Code</h2>
+        <output id="setup-account-state"></output>
+      </div>
+      <div class="setup-actions">
+        <button type="button" class="primary" id="setup-login">Войти в Claude Code</button>
+        <button type="button" id="setup-cancel-login" hidden>Отменить вход</button>
+        <button type="button" class="setup-quiet" id="setup-check">Проверить вход</button>
+      </div>
+      <div id="codex-device" hidden>
+        <p>Введите этот одноразовый код на странице OpenAI в браузере проекта. Не передавайте код другим людям.</p>
+        <div><output id="codex-device-code" aria-label="Код для входа в Codex" tabindex="0"></output>
+          <button type="button" id="codex-copy-code">Скопировать код</button>
+          <button type="button" id="codex-reopen" class="setup-quiet">Открыть снова</button>
+        </div>
+      </div>
+      <div id="login-tools" hidden>
+        <div class="setup-links">
+          <button type="button" id="login-focus" class="setup-quiet">Показать окно входа</button>
+          <button type="button" id="login-reopen" class="setup-quiet">Открыть заново</button>
+          <button type="button" id="login-copy" class="setup-quiet" aria-describedby="login-copy-help">Скопировать ссылку входа</button>
+        </div>
+        <p id="login-copy-help">Вход подтвердится автоматически в исходном окне Русича. Если открыли скопированную ссылку в другой вкладке, введите код или адрес подтверждения вручную.</p>
+        <details>
+          <summary>Ввести подтверждение вручную</summary>
+          <div class="setup-confirmation">
+            <label>Адрес подтверждения или код со страницы Claude
+              <input type="password" id="login-confirmation" maxlength="16384" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="button" id="login-confirm">Подтвердить</button>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p id="setup-note" role="status"></p>
+    <button type="button" data-setup="wizard-done" id="setup-finish">Готово</button>
+  </footer>
+</dialog>
+
+<script src="setup-panel.js"></script><script src="file-ui.js"></script><script src="node_modules/@xterm/xterm/lib/xterm.js"></script><script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script><script src="workspace-panel.js"></script><script src="node_modules/marked/lib/marked.umd.js"></script><script src="chat-markdown.js"></script><script src="project-panel.js"></script><script src="chat-tasks.js"></script><script src="panel.js"></script></body></html>

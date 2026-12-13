@@ -1,0 +1,19 @@
+#!/usr/bin/python3 -I
+"""Ask the desktop to open one project file in CST. The desktop obtains consent."""
+import json
+import os
+import socket
+import sys
+
+if len(sys.argv) != 2:
+    sys.exit('Usage: rusich-cst path/to/file.cst')
+path = os.path.abspath(sys.argv[1])
+if os.path.commonpath(['/project', path]) != '/project':
+    sys.exit('Choose a file inside /project.')
+with socket.socket(socket.AF_UNIX) as sock:
+    sock.connect('/run/project.sock')
+    sock.sendall(json.dumps({'op':'open-cst','path': os.path.relpath(path, '/project')}).encode() + b'\n')
+    with sock.makefile('rb') as reader:
+        result = json.loads(reader.readline(8192))
+print(result['message'])
+sys.exit(0 if result.get('opened') else 1)

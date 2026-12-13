@@ -1,0 +1,303 @@
+// node test/terminal-panel.cjs — hidden Electron, no subscription, live WSL sandbox with a fixture CLI.
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const os=require('node:os');
+const crypto=require('node:crypto');
+const {execFile,spawnSync}=require('node:child_process');
+const execute=require('node:util').promisify(execFile);
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function run(){
+  const data=await fs.mkdtemp(path.join(os.tmpdir(),'rusich-term-'));
+  try{
+    const env={...process.env,RUSICH_TEST_APPDATA:data};
+    delete env.ELECTRON_RUN_AS_NODE;
+    const result=spawnSync(require('electron'),['--user-data-dir='+data,__filename,'--background-test'],{env,stdio:'inherit',windowsHide:true,timeout:140000});
+    if(result.error)throw result.error;
+    process.exitCode=result.status ?? 1;
+  }finally{await fs.rm(data,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
+}
+async function test(){
+  const {app,BrowserWindow}=require('electron');
+  const shown=[];
+  app.on('browser-window-created',(_,win)=>{
+    if(win.isVisible())shown.push(win.id);
+    win.on('show',()=>shown.push(win.id));
+  });
+  app.disableHardwareAcceleration();
+  const data=process.env.RUSICH_TEST_APPDATA;
+  assert.ok(data && path.basename(data).startsWith('rusich-term-'));
+  const appData=path.join(data,'PM-Dock');
+  await fs.mkdir(appData);
+  app.setPath('appData',data);app.setPath('userData',appData);app.setPath('sessionData',appData);
+  const root=await fs.mkdtemp(path.join(os.homedir(),'.rusich-term-test-'));
+  const projects=[path.join(root,'first'),path.join(root,'second')];
+  const ids=projects.map(p=>crypto.createHash('sha256').update(p.toLowerCase()).digest('hex'));
+  const disconnect=[];
+  try{
+    await Promise.all(projects.map(folder=>fs.mkdir(folder)));
+    await fs.writeFile(path.join(appData,'settings.json'),JSON.stringify({project:projects[0],recent:projects,wizardDone:true,isolationVersion:1}));
+    const onboarding=require('../onboarding.cjs');
+    onboarding.findClaude=async()=>null;
+    const engine=onboarding.guestExe(appData);
+    await fs.mkdir(path.dirname(engine),{recursive:true});
+    await fs.writeFile(engine,(await fs.readFile(path.join(__dirname,'terminal-guest.py'),'utf8')).replaceAll('\r\n','\n'));
+    require('../vpn.cjs').vpnRelay=async(_,onExit)=>{
+      disconnect.push(onExit);
+      return {port:1,secret:'fixture',close:async()=>{}};
+    };
+    require('../browser-profile.cjs').lookup=async()=>({locale:'en-US',timeZone:'UTC'});
+    require('../main.cjs');
+    await app.whenReady();
+    let panel;
+    const js=code=>panel.webContents.executeJavaScript(code);
+    async function until(code){
+      for(let i=0;i<250;i++){
+        panel ||= BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/index.html'));
+        if(panel && !panel.webContents.isLoading() && await js(code))return;
+        await delay(80);
+      }
+      const state=panel && await js("['message','terminal-status','terminal-view'].map(id=>el(id).innerText.slice(0,400))");
+      throw Error('Timed out: '+code+' · '+JSON.stringify(state));
+    }
+    const ready="Boolean(state.project && state.engineReady && !busy)";
+    const attach="window.dock('terminal-attach',{project:state.project})";
+    const {PanelTerminal,cliSettings}=require('../panel-terminal.cjs');
+    assert.deepEqual(cliSettings({mode:'plan'}),['--permission-mode','plan']);
+    assert.deepEqual(cliSettings({mode:'acceptEdits'}),['--permission-mode','default']);
+    assert.deepEqual(cliSettings(),['--permission-mode','default']);
+    assert.throws(()=>cliSettings({mode:'bypassPermissions'}),/режим/);
+    await until(ready);
+    await js("setTaskOptions({model:'sonnet',effort:'high',mode:'plan'});el('terminal-open').click()");
+    await until("el('terminal-dialog').open && el('terminal-view').innerText.includes('READY')");
+    const first=await js("el('terminal-tabs').value");
+    const snapshot=async()=>js(attach);
+    assert.ok(Buffer.from((await snapshot())[0].output).toString().includes('sonnet high plan'));
+    assert.match(await js("el('terminal-status').textContent"),/Только план/);
+    await js("setTaskOptions({mode:'acceptEdits'})");
+    await js("el('terminal-new').click()");
+    await until("el('terminal-tabs').options.length===2 && el('terminal-view').innerText.includes('READY')");
+    const second=await js("el('terminal-tabs').value");
+    assert.notEqual(first,second);
+    assert.equal((await snapshot()).length,2);
+    assert.equal((await snapshot())[1].mode,'default');
+    const ticket=await js("window.dock('terminal-transcript',{project:state.project,session:el('terminal-tabs').value})");
+    const same=await js("window.dock('terminal-transcript',{project:state.project,session:el('terminal-tabs').value,revision:"+JSON.stringify(ticket.revision)+"})");
+    assert.deepEqual(same,{revision:ticket.revision});
+    await js("el('terminal-tabs').selectedIndex=0;el('terminal-tabs').dispatchEvent(new Event('change'));el('terminal-text').click()");
+    await until("el('terminal-thread').textContent.includes('Чтение файла')");
+    const write=PanelTerminal.prototype.write;
+    const held=[];
+    const submit=value=>js("el('terminal-prompt').value="+JSON.stringify(value)+";el('terminal-prompt').dispatchEvent(new Event('input'));el('terminal-form').requestSubmit()");
+    const sending="el('terminal-form').querySelector('button').disabled";
+    const selectTerminal=index=>js("el('terminal-tabs').selectedIndex="+index+";el('terminal-tabs').dispatchEvent(new Event('change'));el('terminal-text').click()");
+    PanelTerminal.prototype.write=function(folder,id,input){
+      if(!input.data?.startsWith('HOLD'))return write.call(this,folder,id,input);
+      return new Promise((resolve,reject)=>held.push({resolve,reject,id}));
+    };
+    try{
+      const waitHeld=async n=>{
+        for(let i=0;i<100 && held.length<n;i++)await delay(20);
+        assert.equal(held.length,n);
+      };
+      await submit('HOLD rejected');
+      await waitHeld(1);
+      await js("el('terminal-form').requestSubmit()");
+      assert.equal(await js(sending),true);
+      held[0].reject(Error('Терминал закрыт.'));
+      await until("!"+sending);
+      assert.equal(await js("el('terminal-prompt').value"),'HOLD rejected');
+      await selectTerminal(1);
+      await selectTerminal(0);
+      assert.equal(await js("el('terminal-prompt').value"),'HOLD rejected');
+      await submit('HOLD typed');
+      await waitHeld(2);
+      await js("el('terminal-prompt').value='Новый текст';el('terminal-prompt').dispatchEvent(new Event('input'))");
+      held[1].resolve();
+      await until("!"+sending);
+      assert.equal(await js("el('terminal-prompt').value"),'Новый текст');
+      await submit('HOLD first');
+      await waitHeld(3);
+      await selectTerminal(1);
+      await submit('HOLD second');
+      await waitHeld(4);
+      assert.equal(held[2].id,first);
+      assert.equal(held[3].id,second);
+      held[2].resolve();
+      held[3].reject(Error('Ошибка записи.'));
+      await until("!"+sending);
+      assert.equal(await js("el('terminal-prompt').value"),'HOLD second');
+      await js("el('terminal-prompt').value='';el('terminal-prompt').dispatchEvent(new Event('input'))");
+      await selectTerminal(0);
+      assert.equal(await js("el('terminal-prompt').value"),'');
+      assert.equal(held.length,4);
+    }finally{PanelTerminal.prototype.write=write;}
+    console.log('PASS rejected terminal input preserved, double submission blocked, new edits and simultaneous sessions isolated');
+    await js("el('terminal-prompt').value='Проверка';el('terminal-form').requestSubmit()");
+    await until("el('terminal-thread').textContent.includes('Проверка')");
+    const output=await snapshot();
+    assert.match(Buffer.from(output[0].output).toString(),/REPLY Проверка/);
+    assert.doesNotMatch(Buffer.from(output[1].output).toString(),/Проверка/);
+    await js("el('terminal-prompt').value='/model';el('terminal-form').requestSubmit()");
+    await until("!el('terminal-view').hidden && el('terminal-view').innerText.includes('REPLY /model')");
+    const signal=(id,value)=>js("window.dock('terminal-input',{project:state.project,id:"+JSON.stringify(id)+",data:"+JSON.stringify(value+'\r')+"})");
+    await js("el('terminal-text').click();el('terminal-prompt').value='Не отправлять';el('terminal-prompt').dispatchEvent(new Event('input'))");
+    await signal(first,'prompt-test');
+    await until("!el('terminal-view').hidden && el('terminal-status').textContent.includes('Ждёт ответа')");
+    assert.equal(await js("document.activeElement.id"),'terminal-console');
+    assert.equal(await js("el('terminal-prompt').value"),'Не отправлять');
+    assert.doesNotMatch(Buffer.from((await snapshot())[0].output).toString(),/Не отправлять/);
+    await signal(first,'clear-test');
+    await until("!el('terminal-status').textContent.includes('Ждёт ответа')");
+    await js("el('terminal-text').click()");
+    assert.equal(await js("el('terminal-prompt').value"),'Не отправлять');
+    await signal(second,'notify-test');
+    await until("el('terminal-status').textContent.includes('Другой сеанс')");
+    assert.equal(await js("el('terminal-tabs').value"),first);
+    assert.equal(await js("el('terminal-view').hidden"),true);
+    await js("el('terminal-minimize').click()");
+    await until("!el('terminal-restore').hidden && el('terminal-restore').textContent.includes('ждёт ответа')");
+    await js("el('terminal-restore').click()");
+    assert.equal(await js("el('terminal-tabs').value"),second);
+    await js("el('terminal-tabs').selectedIndex=0;el('terminal-tabs').dispatchEvent(new Event('change'))");
+    await js("el('terminal-chat').click()");
+    await until("!el('terminal-dialog').open && el('thread').textContent.includes('Проверка')");
+    const messages=await js("list.find(row=>row.id===selected).messages");
+    assert.ok(!JSON.stringify(messages).includes('PRIVATE'));
+    assert.equal(messages[0].images.length,1);
+    assert.equal(messages[1].images.length,1);
+    assert.equal(messages[1].files[0].path,'заметки.md');
+    assert.equal(messages[1].status,'Завершено');
+    assert.equal(messages[2].files,undefined);
+    await js("el('terminal-resume').click()");
+    await until("el('terminal-dialog').open");
+    assert.equal(await js("el('terminal-tabs').value"),first);
+    assert.equal((await snapshot()).length,2);
+    assert.equal((await js("window.dock('terminal-open',{project:state.project,chatId:selected})")).id,first);
+    await js("el('terminal-minimize').click()");
+    await until("el('history').textContent.includes('Терминал · ')");
+    await js("run('recent',state.recent.find(p=>p.endsWith('second')))");
+    await until(ready+" && state.project.endsWith('second')");
+    assert.equal((await snapshot()).length,0);
+    await assert.rejects(js("window.dock('terminal-input',{project:state.project,id:"+JSON.stringify(first)+",data:'no'})"),/закрыт/);
+    await js("el('terminal-open').click()");
+    await until("el('terminal-dialog').open && el('terminal-view').innerText.includes('READY')");
+    await js("el('terminal-minimize').click();el('history-scope').value='all';el('history-scope').dispatchEvent(new Event('change'))");
+    await until("otherChats.some(row=>row.terminalId==="+JSON.stringify(second)+")");
+    await js("openTerminalHistory(otherChats.find(row=>row.terminalId==="+JSON.stringify(second)+"))");
+    await until(ready+" && state.project.endsWith('first')");
+    assert.equal(await js("el('terminal-tabs').value"),second);
+    assert.equal((await snapshot()).length,2);
+    panel.webContents.reload();
+    await until(ready+" && !el('terminal-restore').hidden");
+    await js("el('terminal-restore').click()");
+    await until("el('terminal-tabs').options.length===2 && el('terminal-view').innerText.includes('READY')");
+    await js("el('terminal-close').click()");
+    await until("el('terminal-tabs').options.length===1 && el('terminal-dialog').open");
+    assert.equal((await snapshot()).length,1);
+    await js("el('terminal-minimize').click();el('draft').value='Продолжить';el('draft').dispatchEvent(new Event('input'))");
+    await until("!accountLoading && !el('send').disabled && el('draft').value==='Продолжить'");
+    await js("el('send').click()");
+    await until("el('thread').textContent.includes('Ответ в новой ветке') && el('stop').hidden");
+    await js("el('terminal-resume').click()");
+    await until("el('terminal-dialog').open && el('terminal-tabs').options.length===2 && el('terminal-view').innerText.includes('READY')");
+    const branch=await js("el('terminal-tabs').value");
+    assert.notEqual(branch,first);
+    assert.equal((await snapshot()).find(row=>row.id===branch).source,await js("list.find(row=>row.id===selected).session"));
+    await js("el('terminal-minimize').click();el('terminal-resume').click()");
+    assert.equal(await js("el('terminal-tabs').value"),branch);
+    assert.equal((await snapshot()).length,2);
+    // Continue in the original terminal after the chat forked. "В чат"
+    // must show the new message and leave the previous branch intact.
+    const forkId=await js('selected');
+    await signal(first,'Продолжение в исходном терминале');
+    await selectTerminal(0);
+    assert.equal(await js("el('terminal-tabs').value"),first);
+    await until("el('terminal-thread').textContent.includes('Продолжение в исходном терминале')");
+    await js("el('terminal-chat').click()");
+    await until("!el('terminal-dialog').open && el('thread').textContent.includes('Продолжение в исходном терминале')");
+    const copy=await js('selected');
+    assert.notEqual(copy,forkId);
+    assert.ok(await js("list.find(row=>row.id==="+JSON.stringify(forkId)+").messages.some(m=>m.text==='Ответ в новой ветке')"));
+    await js("el('terminal-resume').click()");
+    await until("el('terminal-dialog').open && el('terminal-tabs').value==="+JSON.stringify(first));
+    await js("el('terminal-chat').click()");
+    await until("!el('terminal-dialog').open");
+    assert.equal(await js('selected'),copy);
+    await js("el('terminal-resume').click()");
+    await until("el('terminal-dialog').open && el('terminal-tabs').value==="+JSON.stringify(first));
+    assert.equal((await snapshot()).length,2);
+    disconnect[0]();
+    assert.equal((await snapshot()).length,0);
+    await js("el('terminal-minimize').click();run('recent',state.recent.find(p=>p.endsWith('second')))");
+    await until(ready+" && state.project.endsWith('second')");
+    assert.equal((await snapshot()).length,1);
+    // EOF on an empty line exits the fixture normally, without closing its output tab.
+    const finished=(await snapshot())[0].id;
+    await js("el('terminal-restore').click();el('terminal-text').click();el('terminal-prompt').value='Сохранить до выхода';el('terminal-prompt').dispatchEvent(new Event('input'));el('terminal-console').click();el('terminal-minimize').click()");
+    await js("window.dock('terminal-input',{project:state.project,id:"+JSON.stringify(finished)+",data:'\\x04'})");
+    await until("!el('terminal-restore').hidden && el('terminal-restore').textContent==='Вывод терминала'");
+    assert.equal((await snapshot()).length,0);
+    await js("el('terminal-restore').click()");
+    await until("el('terminal-dialog').open && el('terminal-view').innerText.includes('Сеанс завершён')");
+    assert.equal(await js("el('terminal-tabs').value"),finished);
+    await js("el('terminal-text').click()");
+    assert.ok(await js("!el('terminal-form').hidden && el('terminal-prompt').readOnly && el('terminal-prompt').value==='Сохранить до выхода' && "+sending));
+    await js("el('terminal-minimize').click()");
+    await until("!el('terminal-restore').hidden");
+    const actionLabel="['title','aria-label'].map(attr=>el('terminal-open').getAttribute(attr))";
+    const whenEnded=await js(actionLabel);
+    await js("state.engineReady=false;syncPanelTerminal()");
+    assert.ok(await js("el('terminal-open').disabled && !el('terminal-restore').hidden && !el('terminal-restore').disabled"));
+    await js("state.engineReady=true;syncPanelTerminal()");
+    await js("el('terminal-open').click()");
+    await until("el('terminal-dialog').open && el('terminal-tabs').options.length===2 && el('terminal-view').innerText.includes('READY')");
+    assert.ok(await js("!el('terminal-prompt').readOnly && !el('terminal-prompt').value && !"+sending));
+    assert.notEqual(await js("el('terminal-tabs').value"),finished);
+    assert.equal((await snapshot()).length,1);
+    assert.deepEqual(whenEnded,['Открыть новый терминал','Открыть новый терминал']);
+    assert.deepEqual(await js(actionLabel),['Вернуться в терминал','Вернуться в терминал']);
+    console.log('PASS natural CLI exit keeps its output and labels the next action as a new terminal');
+    // Hold only the chat's WSL handshake, keeping the terminal alive.
+    const bridge=require('../transport.cjs'),startBridge=bridge.transport;
+    const pending=Promise.withResolvers(),disposed=Promise.withResolvers();
+    let handshake;
+    bridge.transport=(...args)=>{
+      if(!args[5])return startBridge(...args);
+      handshake=args[5];
+      return pending.promise;
+    };
+    try{
+      await js("el('terminal-minimize').click();el('new').click()");
+      await until("!accountLoading && !el('draft').disabled");
+      await js("el('draft').value='Отменить при подготовке';el('draft').dispatchEvent(new Event('input'));el('send').click()");
+      for(let i=0;i<150 && !handshake;i++)await delay(60);
+      assert.ok(handshake,'chat startup has a cancellation signal');
+      await js("el('stop').click()");
+      await until("el('stop').hidden && el('thread').textContent.includes('Задача остановлена.')");
+      assert.ok(handshake.aborted);
+      assert.equal((await snapshot()).length,1);
+      pending.resolve({close:disposed.resolve});
+      await Promise.race([disposed.promise,delay(2000).then(()=>{throw Error('Late transport not closed');})]);
+      assert.deepEqual(await js('list.find(row=>row.id===selected).messages.map(row=>row.text)'),['Отменить при подготовке','Задача остановлена.']);
+      console.log('PASS stop while WSL setup is pending, late transport released, unrelated terminal kept running');
+    }finally{
+      bridge.transport=startBridge;
+      pending.resolve({close:disposed.resolve});
+    }
+    disconnect[1]();
+    assert.equal((await snapshot()).length,0);
+    assert.deepEqual(shown,[]);
+    console.log('PASS plan/default startup, slash commands, visible prompts, preserved draft and background terminal notifications');
+    console.log('PASS multiple isolated PTYs, model/effort, text view, project changes, protected import, branches, recovery, scoped disconnect, no visible windows');
+  }finally{
+    require('../isolation.cjs').endSessions();
+    const cleanup="import pathlib,re,shutil,sys; root=pathlib.Path.home()/'.local/share/rusich/projects'; assert all(re.fullmatch('[a-f0-9]{64}',x) and (root/x).resolve()==root/x for x in sys.argv[1:]); [shutil.rmtree(root/x,ignore_errors=True) for x in sys.argv[1:]]";
+    await execute('wsl.exe',['--cd','/','--exec','/usr/bin/python3','-I','-c',cleanup,...ids],{windowsHide:true});
+    if(path.dirname(root)===os.homedir() && path.basename(root).startsWith('.rusich-term-test-'))await fs.rm(root,{recursive:true,force:true,maxRetries:5,retryDelay:120});
+  }
+}
+if(process.versions.electron){
+  const {app}=require('electron');
+  test().then(()=>app.exit(0),error=>{console.error(error);app.exit(1);});
+}else run().catch(error=>{console.error(error);process.exitCode=1;});

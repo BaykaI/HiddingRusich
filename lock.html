@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Русич заблокирован</title>
+<link rel="stylesheet" href="lock.css">
+</head>
+<body>
+<img id="backdrop" alt="" hidden>
+<main>
+<div class="seal" aria-hidden="true"></div>
+<form autocomplete="off">
+<label for="password">Скрытный Русич</label>
+<div class="field">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+<input type="password" id="password" autofocus required autocomplete="off" placeholder="Введите пароль" aria-label="Пароль" aria-describedby="hint" maxlength="128" spellcheck="false">
+<button type="submit" title="Разблокировать · Enter" aria-label="Разблокировать"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div>
+<output id="hint" role="status" aria-live="polite"></output>
+<small id="storage-warning" hidden>После перезапуска блокировка не сохранится. Проверьте права на папку настроек.</small>
+</form>
+</main><script src="lock.js"></script>
+</body></html>

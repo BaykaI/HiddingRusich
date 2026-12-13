@@ -1,0 +1,30 @@
+{
+  "name": "pm-dock",
+  "productName": "Скрытный Русич",
+  "version": "0.21.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "release": "node build-release.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "rcedit": "5.0.2"
+  },
+  "dependencies": {
+    "@fontsource/lora": "5.3.1",
+    "@fontsource/pt-sans": "5.3.1",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "csv-parse": "7.0.3",
+    "gifenc": "1.0.3",
+    "https-proxy-agent": "9.1.0",
+    "marked": "18.4.1",
+    "pdfjs-dist": "6.5.438",
+    "proxy-chain": "3.0.4",
+    "sanitize-html": "2.18.2",
+    "saxes": "6.0.0",
+    "yauzl": "3.4.0"
+  }
+}

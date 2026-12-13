@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Браузер проекта</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff8e9;
+      --line: #e5cfad;
+      --ink: #31281f;
+      --muted: #685043;
+      --accent: #9b203b;
+      --hover: #f8e9ce;
+      --panel-height: min(var(--access-height, 160px), max(0px, 100vh - 82px));
+      --picker-width: min(298px, 51vw);
+      font: 13px/1.35 "Segoe UI Variable", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100vh; display: grid; grid-template-rows: 40px 42px minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+    [hidden] { display: none !important; }
+    svg { display: block; flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    button, input, select { font: inherit; color: inherit; background: transparent; padding: 0; margin: 0; border: 0; }
+    button, select { cursor: pointer; border-radius: 7px; }
+    button { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    button:hover:enabled { color: var(--accent); background: var(--hover); }
+    button:disabled { color: #b6aca5; cursor: default; }
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .icon-button { width: 30px; height: 30px; }
+    header, #tabs, .tab, #navigation, .location, .owner { display: flex; align-items: center; }
+    header { gap: 6px; padding: 0 12px 0 10px; }
+    #tabs { min-width: 0; height: 100%; gap: 4px; overflow-x: auto; overflow-y: hidden; }
+    #tabs::-webkit-scrollbar { height: 4px; }
+    #tabs::-webkit-scrollbar-thumb { background: #d3c7bf; border-radius: 3px; }
+    .group {
+      flex: none;
+      max-width: min(165px, 24vw);
+      margin: 0 5px 0 12px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .group:first-child { margin-left: 2px; border: 0; padding: 0; }
+    .tab, #draft-tab {
+      position: relative;
+      flex: none;
+      min-width: 100px;
+      max-width: min(226px, 45vw);
+      height: 30px;
+      padding-right: 3px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: white;
+    }
+    .tab.active, #draft-tab {
+      color: var(--ink);
+      border-color: #bf8e63;
+      box-shadow: inset 0 -2px var(--accent), 0 1px 3px #3026220a;
+      font-weight: 600;
+    }
+    .tab button:first-child { flex: 1; min-width: 0; height: 100%; padding: 0 9px 0 11px; justify-content: start; }
+    .tab button:first-child:hover { background: transparent; }
+    .tab button:last-child { width: 22px; height: 22px; border-radius: 5px; color: var(--muted); }
+    .tab button:last-child svg { width: 14px; height: 14px; }
+    .tab .recording { color: var(--accent); width: 12px; height: 12px; margin-right: 5px; }
+    .tab .recording circle { fill: currentColor; stroke: none; }
+    .tab-name, .group, output { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    output { flex: none; max-width: 41%; margin-left: auto; color: var(--accent); font-size: 12px; font-weight: 600; }
+    output:empty, header:has(#message:not(:empty)) :is(#activity,#region), header:has(#region:not(:empty)) #activity { display: none; }
+    #message { max-width: 58%; font-weight: 500; }
+    #navigation { gap: 2px; border-block: 1px solid var(--line); background: white; padding: 0 10px; }
+    .location {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      margin-left: 6px;
+      padding: 0 3px 0 10px;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+    }
+    .location:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px #9b203b19; background: white; }
+    .location > svg { width: 15px; height: 15px; color: var(--muted); }
+    #address { min-width: 0; flex: 1; height: 100%; outline: 0; }
+    #address::placeholder { color: var(--muted); }
+    .location button { gap: 5px; padding: 0 8px; height: 24px; color: var(--accent); font-size: 12px; font-weight: 600; border-radius: 6px; }
+    .location button svg { width: 15px; height: 15px; }
+    .owner { position: relative; flex: none; margin-left: 6px; width: clamp(162px, 28vw, 220px); }
+    .owner:has(#assignment[hidden]) { display: none; }
+    .owner svg { position: absolute; left: 9px; width: 15px; height: 15px; pointer-events: none; color: var(--muted); }
+    .owner[data-mode=manual] svg:not(.manual), .owner[data-mode=chat] svg:not(.chat), .owner[data-mode=free] svg:not(.free) { display:none; }
+    #assignment, #assignment::picker(select) { appearance: base-select; }
+    #assignment { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; height: 31px; border: 1px solid var(--line); padding: 0 10px 0 31px; font-size: 12px; }
+    #assignment > button { display: contents; }
+    #assignment selectedcontent { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #assignment:hover { background: var(--paper); }
+    #assignment::picker-icon { content: ""; flex: none; width: 6px; height: 6px; margin: -3px 1px 0 auto; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    #assignment:open { color: #68172d; background: #fff2dc; border-color: #b25c64; box-shadow: 0 0 0 3px #9b203b15; }
+    #assignment:open::picker-icon { transform: translateY(3px) rotate(225deg); }
+    #assignment::picker(select) {
+      position: fixed; position-area: none; position-try-fallbacks: none;
+      inset: 90px 10px auto auto; margin: 0; padding: 5px;
+      width: var(--picker-width); max-height: calc(var(--panel-height) - 16px);
+      border: 1px solid #dfc39b; border-radius: 13px; background: #fffdf7; color: var(--ink);
+      box-shadow: 0 4px 14px #432b151a; font: 13px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;
+      overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d7c9b5 transparent;
+    }
+    #assignment option {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px;
+      padding: 8px 11px; border-radius: 8px; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+    }
+    #assignment option+option { margin-top: 2px; }
+    #assignment option::checkmark {
+      content: ""; order: 1; visibility: hidden; margin: 0 2px 2px 0; flex: none; width: 5px; height: 10px;
+      border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg);
+    }
+    #assignment option:checked { background: var(--accent); color: white; font-weight: 620; }
+    #assignment option:checked::checkmark { visibility: visible; }
+    #assignment option:not(:checked):is(:hover,:focus-visible) { background: var(--hover); }
+    #assignment option:focus-visible { outline: 1.5px solid var(--accent); outline-offset: -2px; }
+    #assignment option:checked:focus-visible { outline-color: #ffdfab; outline-offset: -3px; }
+    #access-help {
+      display: none; grid-area: 3 / 1; align-self: start; z-index: 1; height: var(--panel-height); overflow: auto;
+      background: var(--paper); border-bottom: 1px solid var(--line);
+      padding: 12px calc(var(--picker-width) + 32px) 12px 18px; color: var(--muted);
+    }
+    #access-help strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 14px; }
+    body:has(#assignment:open) #access-help { display: block; }
+    #draft-tab { min-width: 0; gap: 4px; padding-left: 10px; white-space: nowrap; font-weight: 600; }
+    #cancel-draft { width: 22px; height: 22px; }
+    #waiting { grid-area: 3 / 1; align-self: center; justify-self: center; margin: 0 24px; max-width: 360px; color: var(--muted); text-align: center; font-size: 15px; line-height: 1.5; }
+    #waiting svg { width: 38px; height: 38px; margin: 0 auto 15px; color: var(--accent); stroke-width: 1.35; }
+    @media (max-width: 670px) {
+      header, #navigation { padding-inline: 5px; }
+      .location button span { display: none; }
+      .location button { width: 25px; padding: 0; }
+      .location { gap: 5px; padding-left: 7px; }
+    }
+    @media (max-width: 510px) {
+      :root { --picker-width: calc(100vw - 20px); }
+      .owner { width: min(150px, 43vw); }
+      .owner svg { left: 6px; width: 13px; }
+      #assignment { padding: 0 7px 0 23px; gap: 4px; font-size: 11px; }
+      #access-help { padding: 0; overflow: hidden; }
+      #access-help > * { display: none; }
+      #draft-tab { font-size: 12px; }
+    }
+    @media (max-width: 390px) {
+      .location > svg { display: none; }
+      #navigation .icon-button { width: 26px; }
+      .location, .owner { margin-left: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav id="tabs" aria-label="Вкладки проекта"></nav>
+    <span id="draft-tab" hidden>Новая вкладка<button type="button" id="cancel-draft" title="Отмена · Esc" aria-label="Отменить открытие новой вкладки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></span>
+    <button class="icon-button" type="button" id="new-tab" title="Открыть адрес в новой вкладке" aria-label="Новая вкладка">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <output id="activity" aria-live="polite"></output>
+    <output id="region" aria-live="polite"></output>
+    <output id="message" role="status"></output>
+  </header>
+  <form id="navigation">
+    <button class="icon-button" type="button" id="back" title="Назад" aria-label="Назад" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    </button>
+    <button class="icon-button" type="button" id="forward" title="Вперёд" aria-label="Вперёд" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>
+    <button class="icon-button" type="button" id="reload" aria-label="Обновить страницу" title="Обновить страницу" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
+    </button>
+    <div class="location">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Адрес сайта" aria-label="Адрес сайта" aria-keyshortcuts="Control+L">
+      <button type="submit" title="Перейти" aria-label="Перейти"><span>Перейти</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <div class="owner" data-mode="free">
+      <svg class="chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8m-8 4h5"/></svg>
+      <svg class="manual" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>
+      <svg class="free" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0M12 14v3"/></svg>
+      <select id="assignment" aria-label="Доступ диалогов к вкладке" hidden><button type="button"><selectedcontent></selectedcontent></button></select>
+    </div>
+  </form>
+  <div id="access-help"><strong id="access-title"></strong><span>«Только для меня» закрывает доступ для Claude. Свободную вкладку может занять любой диалог проекта.</span></div>
+  <p id="waiting">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1m3 0h.1"/></svg>
+    <span id="waiting-text">Здесь появится вкладка, когда Claude откроет страницу.</span>
+  </p>
+  <template id="close-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></template>
+  <template id="recording-icon"><svg class="recording" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></template>
+  <script src="browser-tabs.js"></script>
+</body>
+</html>

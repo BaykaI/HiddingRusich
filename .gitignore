@@ -1,0 +1,55 @@
+# Local installation, dependencies, packaging output
+node_modules/
+win-x64/
+.prepare-win-*/
+releases/
+dist/
+build/
+*.log
+*.tmp
+*.bak
+*.dmp
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.unslop-anything/
+.DS_Store
+Thumbs.db
+
+# Account data and private signing material
+.env
+.env.*
+*.pem
+!/release-public.pem
+*.key
+*.pfx
+*.p12
+*.secret
+*.token
+settings.json
+workspace.json
+conversations.json
+auth.json
+profiles/
+RusichPublisher/
+
+# Historical audits, screenshots and generated test data
+/*.md
+!/README.md
+!/CONTRIBUTING.md
+/*.png
+!/lubok.png
+!/rusich.png
+/test/**/*.png
+/test/**/*.json
+/test/**/*.md
+/test/**/*.html
+/test/**/*.gif
+/test/**/*.jpg
+/test/**/*.zip
+
+# Only the three application helpers next to their sources are versioned.
+*.exe
+!/native/host.exe
+!/native/tunnel.exe

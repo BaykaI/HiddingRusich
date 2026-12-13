@@ -1,0 +1,12 @@
+# Keep runtime sources byte-identical to the files packaged on Windows.
+* -text
+*.md text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+tools/** text eol=lf
+native/login-browser text eol=lf
+native/rusich-cst text eol=lf
+*.png binary
+*.ico binary
+*.exe binary
+native/projectfs binary

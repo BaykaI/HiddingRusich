@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "rusich_browser": {
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "args": ["-I", "/opt/rusich-browser.py"]
+    }
+  }
+}

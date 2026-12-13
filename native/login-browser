@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+"""Pass Claude Code's browser launch to the login controller inside this namespace."""
+import os
+import sys
+if len(sys.argv) != 2 or len(sys.argv[1]) > 12000:
+    sys.exit(1)
+with open('/tmp/.rusich-browser.tmp','w',encoding='utf-8') as out:
+    out.write(sys.argv[1])
+os.replace('/tmp/.rusich-browser.tmp','/tmp/.rusich-browser-url')

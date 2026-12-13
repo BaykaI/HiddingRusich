@@ -1,0 +1,292 @@
+#setup-dialog {
+  --setup-inset: 28px;
+  --setup-rule: var(--line);
+  --setup-accent: var(--accent);
+  width: min(704px, 100vw - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid var(--setup-rule);
+  border-radius: 16px;
+  box-shadow: 0 16px 56px #30262226;
+}
+
+#setup-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#setup-dialog [hidden] {
+  display: none;
+}
+
+#setup-dialog::backdrop {
+  background: rgb(39 30 25 / 38%);
+}
+
+#setup-dialog .setup-heading {
+  padding: 23px var(--setup-inset) 19px;
+  border-bottom: 1px solid var(--setup-rule);
+}
+
+#setup-dialog h1,
+#setup-dialog h2 {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#setup-dialog h1 {
+  font-size: 24px;
+  letter-spacing: -.025em;
+}
+
+#setup-dialog h2 {
+  font-size: 15px;
+}
+
+#setup-dialog p,
+#setup-dialog output {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+#setup-dialog #setup-intro {
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+#setup-dialog .setup-provider-row,
+#setup-dialog #codex-device > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+#setup-provider {
+  width: auto;
+  margin-left: auto;
+  padding: 7px 12px;
+  color: var(--accent-deep);
+  font-weight: 600;
+  background: var(--paper);
+}
+
+#setup-dialog #codex-device {
+  grid-column: 1 / -1;
+  background: var(--paper);
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+
+#setup-dialog #codex-device-code {
+  user-select: all;
+  cursor: text;
+  margin: 6px auto 0 0;
+  font: 650 26px/1.4 Consolas, monospace;
+  letter-spacing: .08em;
+  color: var(--accent-deep);
+}
+
+#setup-dialog .setup-steps {
+  padding-inline: var(--setup-inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 14px;
+  scrollbar-width: thin;
+}
+
+#setup-dialog section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 226px;
+  gap: 12px 24px;
+  align-items: center;
+  padding: 17px 0;
+  border: 0;
+}
+
+#setup-dialog section + section {
+  border-top: 1px solid var(--setup-rule);
+}
+
+#setup-dialog h2 + output:not(:empty) {
+  display: block;
+  margin-top: 4px;
+}
+
+#setup-dialog .setup-actions {
+  display: grid;
+  gap: 6px;
+}
+
+#setup-dialog button {
+  margin: 0;
+  padding: 8px 10px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: 600 13px/1.35 "Segoe UI Variable", "Segoe UI", sans-serif;
+  text-align: center;
+  white-space: normal;
+}
+
+#setup-dialog button:enabled:hover {
+  border-color: #c6a579;
+  background: var(--paper);
+}
+
+#setup-dialog button.primary,
+#setup-dialog #setup-engine:has(+ [hidden]) {
+  color: #fff;
+  background: var(--setup-accent);
+  border-color: var(--setup-accent);
+}
+
+#setup-dialog button.primary:enabled:hover,
+#setup-dialog #setup-engine:has(+ [hidden]):enabled:hover {
+  border-color: var(--accent-deep);
+  background: var(--accent-deep);
+}
+
+#setup-dialog button.setup-quiet {
+  padding: 4px 0;
+  min-height: 28px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+}
+
+#setup-dialog button.setup-quiet:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#setup-dialog .setup-windows,
+#setup-dialog #login-tools {
+  grid-column: 1 / -1;
+}
+
+#setup-dialog .setup-windows {
+  background: var(--paper);
+  padding: 9px 14px;
+  border-radius: 9px;
+  margin: 0;
+}
+
+#setup-dialog summary {
+  cursor: pointer;
+}
+
+#setup-dialog .setup-windows output,
+#setup-dialog #install-info:not(:empty),
+#setup-dialog #login-copy-help {
+  display: block;
+  margin-top: 6px;
+}
+
+#setup-dialog #engine-state.setup-error {
+  color: #911e36;
+}
+
+#setup-dialog .setup-links {
+  display: flex;
+  gap: 2px 18px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+#setup-dialog details {
+  margin-top: 8px;
+}
+
+#setup-dialog summary,
+#setup-dialog label {
+  color: inherit;
+  font: 600 13px/1.5 "Segoe UI Variable", "Segoe UI", sans-serif;
+}
+
+#setup-dialog .setup-confirmation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+#setup-dialog #login-confirmation {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 8px;
+  min-height: 36px;
+}
+
+#setup-dialog footer {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 0;
+  padding: 14px var(--setup-inset);
+  text-align: left;
+  background: var(--paper);
+  border-top: 1px solid var(--setup-rule);
+}
+
+#setup-dialog #setup-note {
+  flex: 1;
+  max-height: 16dvh;
+  overflow: auto;
+  color: var(--accent-deep);
+}
+
+#setup-dialog #setup-finish {
+  flex: none;
+  min-width: 100px;
+  margin-left: auto;
+  padding-inline: 16px;
+  color: var(--ink);
+}
+
+@media (max-width: 620px) {
+  #setup-dialog {
+    --setup-inset: 18px;
+  }
+  #setup-dialog section,
+  #setup-dialog .setup-confirmation {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #setup-dialog .setup-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr));
+  }
+}
+
+@media (max-height: 600px) {
+  #setup-dialog {
+    max-height: calc(100dvh - 20px);
+  }
+  #setup-dialog .setup-heading,
+  #setup-dialog section {
+    padding-block: 12px;
+  }
+  #setup-dialog footer {
+    padding-block: 10px;
+  }
+}
